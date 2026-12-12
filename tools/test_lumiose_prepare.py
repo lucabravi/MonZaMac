@@ -56,6 +56,14 @@ class PreparationTests(unittest.TestCase):
         image = struct.pack('<II', 0x14000004, 0x17fffffc)
         self.assertEqual(list(prep.branch_targets(image, 0x1000, (0, 8))), [0x1010, 0xff4])
 
+    def test_a_hooked_branch_returns_to_both_of_its_ways(self):
+        # tbz w0, #0, +0x74 / cbz / b.eq / b: the next instruction and the branch target; anything else, the next one
+        self.assertEqual(prep.displaced_returns(0x360003a0, 0x1174), {0x1178, 0x11e8})
+        self.assertEqual(prep.displaced_returns(0xb4ffffe0, 0x1000), {0x1004, 0xffc})
+        self.assertEqual(prep.displaced_returns(0x54000040, 0x1000), {0x1004, 0x1008})
+        self.assertEqual(prep.displaced_returns(0x17ffffff, 0x1000), {0x1004, 0xffc})
+        self.assertEqual(prep.displaced_returns(0xd503201f, 0x1000), {0x1004})
+
     def test_capture_staging_preserves_original_ro_and_data(self):
         from test_nso import fixture
         from nso import Nso
