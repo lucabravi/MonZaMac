@@ -45,7 +45,7 @@ class UpdateTests(unittest.TestCase):
         for name, data in outputs.items():
             (folder / name).write_bytes(data)
         (folder / 'ready.json').write_text(json.dumps({'identity': identity, 'version': version,
-            'inputs': {'module': LATEST},  # claiming the correct source digest must not authenticate a replacement
+            'inputs': {'module': LATEST, 'revision': so.REVISION},  # claiming the correct source digest must not authenticate a replacement
             'outputs': {name: hashlib.sha256(data).hexdigest() for name, data in outputs.items()}}))
         if active:
             write_state(self.root, {'active': folder.name, 'previous': None})
@@ -142,6 +142,15 @@ class UpdateTests(unittest.TestCase):
             self.assertTrue(so.built_for_this_game(old, game))
             (game / 'lasgame.dylib.id').unlink()
             self.assertFalse(so.built_for_this_game(old, game))
+
+    def test_a_version_an_older_preparation_made_is_prepared_again(self):
+        folder = self.prepare_folder('1.0.0', OFFICIAL, active=True)
+        ready = json.loads((folder / 'ready.json').read_text())
+        ready['inputs']['revision'] = so.REVISION - 1
+        (folder / 'ready.json').write_text(json.dumps(ready))
+        self.cache.write_bytes(OFFICIAL)
+        self.assertEqual(self.run_main(), 1)
+        self.prepare.assert_called()
 
     def test_malformed_helper_status_fails_closed(self):
         from subprocess import CompletedProcess

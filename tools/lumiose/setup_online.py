@@ -19,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
-from prepare import report  # noqa: E402
+from prepare import REVISION, report  # noqa: E402
 from fetch import DEFAULT_URL, LIMIT, fetch, latest_sha256  # noqa: E402
 from commands import tool  # noqa: E402
 
@@ -53,6 +53,15 @@ def built_for_this_game(directory, game):
         return False  # Missing build identities cannot establish that the prepared binary is compatible.
 
 
+def made_by_this_preparation(directory):
+    """False for a version an older preparation made: a fix since then (a higher REVISION) is only in a new one, and the
+    same module and game code alone would keep the old one in use."""
+    try:
+        return json.loads((Path(directory) / 'ready.json').read_text())['inputs']['revision'] == REVISION
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def checked_module(path, expected):
     """The exact bytes accepted for this launch, or None for a missing or unapproved module."""
     try:
@@ -73,7 +82,8 @@ def ready(status, game, expected):
             not all(isinstance(status.get(k), str) for k in ('dir', 'version', 'endpoint'))):
         return False
     directory = Path(status['dir'])
-    return built_for_this_game(directory, game) and checked_module(directory / 'subsdk9', expected) is not None
+    return (built_for_this_game(directory, game) and made_by_this_preparation(directory) and
+            checked_module(directory / 'subsdk9', expected) is not None)
 
 
 def report_ready(status):

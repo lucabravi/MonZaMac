@@ -29,7 +29,7 @@ from versions import GAME_PREFIX, RECOMP_PLATFORM, full_build_id, jump_tables, m
 from commands import FROZEN, generator, tool
 
 BASES = {'main': 0x7000000000, 'sdk': 0x7008000000, 'lumiose': 0x7006200000}
-REVISION = 1
+REVISION = 2  # raised when a fix changes what a preparation makes: versions made before are prepared again (setup_online.py)
 
 
 def report(fraction, step, state='running', **extra):
