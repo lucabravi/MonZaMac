@@ -29,7 +29,7 @@ from versions import GAME_PREFIX, RECOMP_PLATFORM, full_build_id, jump_tables, m
 from commands import FROZEN, generator, tool
 
 BASES = {'main': 0x7000000000, 'sdk': 0x7008000000, 'lumiose': 0x7006200000}
-REVISION = 1
+REVISION = 2  # raised when a fix changes what a preparation makes: versions made before are prepared again (setup_online.py)
 
 
 def report(fraction, step, state='running', **extra):
@@ -118,6 +118,24 @@ def branch_targets(image, base, text):
         if word & 0x7c000000 == 0x14000000:
             imm = word & 0x3ffffff
             yield base + off + (imm - (1 << 26) if imm & (1 << 25) else imm) * 4
+
+
+def displaced_returns(word, address):
+    """Where the mod's copy of a game instruction it replaced with a hook can go back to: the next instruction and, for
+    a branch, the branch's target. The module may jump there through a register (an address it keeps as data), which
+    branch_targets does not see: each needs an entry of its own, or the jump finds no function (issue 320: a tbz)."""
+    def signed(value, bits):
+        return value - (1 << bits) if value & (1 << (bits - 1)) else value
+    out = {address + 4}
+    if word & 0x7c000000 == 0x14000000:    # b / bl
+        out.add(address + signed(word & 0x3ffffff, 26) * 4)
+    elif word & 0xff000010 == 0x54000000:  # b.cond
+        out.add(address + signed(word >> 5 & 0x7ffff, 19) * 4)
+    elif word & 0x7e000000 == 0x34000000:  # cbz / cbnz
+        out.add(address + signed(word >> 5 & 0x7ffff, 19) * 4)
+    elif word & 0x7e000000 == 0x36000000:  # tbz / tbnz
+        out.add(address + signed(word >> 5 & 0x3fff, 14) * 4)
+    return out
 
 
 def print_launch(directory, runtime, game):
@@ -298,7 +316,7 @@ def main():
                     base = BASES[name]; original = Nso(game / 'exefs' / name)
                     known = {int(x, 16) for x in re.findall(r'void f_([0-9a-f]+)\(Cpu \*c\);',
                               (generated / name / (name + '_table.c')).read_text())}
-                    ordered = sorted(known); changes = []
+                    ordered = sorted(known); changes = []; displaced = set()
                     image = images[name]
                     if len(image) < len(original.image):
                         raise ValueError('Truncated ' + name + ' snapshot')
@@ -315,8 +333,9 @@ def main():
                         if pos < 0: raise ValueError('Hook has no known original function')
                         changes.append(dict(entry=base + off, parent=ordered[pos], target=target))
                         seeds.add(target - BASES['lumiose'])
+                        displaced |= displaced_returns(before, base + off)
                     if not changes: raise ValueError('No captured hooks installed in ' + name)
-                    returns = {v for v in mod_targets if base + original.text[0] <= v < base + sum(original.text) and v not in known}
+                    returns = {v for v in [*mod_targets, *displaced] if base + original.text[0] <= v < base + sum(original.text) and v not in known}
                     hooks[name] = changes
                     scans[name] = {'new_entry_candidates': [hex(x) for x in sorted(returns)]}
                     chunks = []
