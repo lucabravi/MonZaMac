@@ -5,6 +5,10 @@ the in-game menu; the start screen also offers a newer release from GitHub when 
 
 ## Unreleased
 
+## 0.4.8
+
+Lumiose Online works with mod 1.8: teaching Rock Smash, and three other places of the game, no longer crash. Play online prepares the online version again once. No game code rebuild and no shader preparation are needed.
+
 ### Fixes
 - **Lumiose Online: no more crash when a Pokémon learns Rock Smash** ("no function at ..." in the log, from mod 1.8), and at three other places of the game that had the same problem. Where the mod takes over a game instruction that branches, its own copy can jump back to either way the branch goes; the preparation now gives the game code an entry at both, not only at the ones the mod jumps to directly. Play online prepares the online version again once.
 
