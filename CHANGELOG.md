@@ -5,6 +5,12 @@ the in-game menu; the start screen also offers a newer release from GitHub when 
 
 ## Unreleased
 
+### Fixes
+- **MonZaMac no longer fills the disk while you play** (issue 326: over 100 GB on one Mac). macOS keeps a full copy of the compiled graphics programs in a hidden system folder each time MonZaMac saves them, and never deletes it. MonZaMac now deletes the last copy at every save, and at the next game start all those left by earlier versions.
+
+### Start screen
+- **All shaders > Clear shader cache**: if the game stays on the loading screen, this deletes the shader files MonZaMac keeps, without touching your saves. The first minutes can stutter while they are made again.
+
 ## 0.4.8
 
 Lumiose Online works with mod 1.8: teaching Rock Smash, and three other places of the game, no longer crash. Play online prepares the online version again once. No game code rebuild and no shader preparation are needed.

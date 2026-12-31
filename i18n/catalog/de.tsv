@@ -86,6 +86,7 @@ Choose your online save	Wähle deinen Online-Spielstand
 Choose...	Auswählen...
 Chosen the first time you press Play online.	Wird beim ersten Drücken von Online spielen gewählt.
 Chosen:\s	Ausgewählt:\s
+Clear shader cache	Shader-Cache leeren
 Close	Schließen
 Closes MonZaMac.	Beendet MonZaMac.
 Cmd+Ctrl+F or Cmd+Enter	Cmd+Ctrl+F oder Cmd+Eingabe
@@ -118,6 +119,7 @@ Could not restart the game for online play.	Das Spiel konnte nicht für den Onli
 Could not start	Start fehlgeschlagen
 Could not start the online setup.	Die Online-Einrichtung konnte nicht gestartet werden.
 Couldn't build the game data image	Das Daten-Image des Spiels konnte nicht erstellt werden
+Couldn't clear the shader cache.	Der Shader-Cache konnte nicht geleert werden.
 Couldn't delete it.	Der Spielstand konnte nicht gelöscht werden.
 Couldn't delete the game files	Die Spieldateien konnten nicht gelöscht werden
 Couldn't export it to %s	Export nach %s fehlgeschlagen
@@ -226,6 +228,7 @@ I own an original copy of Pokémon Legends: Z-A	Ich besitze eine Originalkopie v
 Icons: imported	Symbole: importiert
 Icons: substitute	Symbole: Ersatzsymbole
 If nothing moves, check the permission in macOS: System Settings > Privacy & Security > Microphone.	Wenn sich nichts bewegt, prüfe die Berechtigung unter macOS: Systemeinstellungen > Datenschutz & Sicherheit > Mikrofon.
+If the game stays on the loading screen, clear the shader cache. Saves are not touched; the first minutes can stutter.	Bleibt das Spiel im Ladebildschirm hängen, leere den Shader-Cache. Spielstände bleiben unberührt; die ersten Minuten können ruckeln.
 If you continue, your game data will be shared with Lumiose Online while you play. MonZaMac does not control it or what it does with that data.	Wenn du fortfährst, werden beim Spielen Spieldaten an Lumiose Online weitergegeben. MonZaMac kontrolliert weder den Dienst noch dessen Umgang mit den Daten.
 Import	Importieren
 Import a save	Spielstand importieren
@@ -409,6 +412,7 @@ Setting up the game files	Spieldateien einrichten
 Setting up the game files...	Spieldateien werden eingerichtet...
 Settings	Einstellungen
 Setup didn't finish	Die Einrichtung wurde nicht abgeschlossen
+Shader cache cleared.	Shader-Cache geleert.
 Shader catalog	Shader-Katalog
 Shader preparation	Shader-Vorbereitung
 Shaders	Shader

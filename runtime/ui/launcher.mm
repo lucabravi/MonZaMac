@@ -56,6 +56,7 @@ extern "C" void input_mouse_release(SDL_Window *w);  // runtime/hle/input.c
 #include "save_info.h"
 #include "saves.h"
 #include "input_bind.h"
+#include "archive_dirs.h"
 #include "precompile_stamp.h"
 void controls_bindings_draw(float scale);  // ui/controls_ui.mm
 void ui_window_init(void);
@@ -1860,10 +1861,11 @@ static void precompile_badge(float s) {
         ImGui::SetTooltip(ui_tr("Compile every shader of the game before you play (%s)"),
                           ui_tr(good ? "precompiled" : state == PRECOMPILE_OUTDATED ? "out of date" : "not done yet"));
     ImGui::SetCursorScreenPos(saved);
-    if (clicked || g_precompile_test) { ImGui::OpenPopup("##precompile"); g_precompile_test = false; }
+    static const char *cleared;  // what "Clear shader cache" answered, until the window closes
+    if (clicked || g_precompile_test) { ImGui::OpenPopup("##precompile"); g_precompile_test = false; cleared = NULL; }
 
     ImGui::SetNextWindowPos(ImVec2(ds.x * 0.5f, ds.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(fminf(ds.x * 0.92f, 760 * s), fminf(ds.y * 0.92f, 400 * s)));
+    ImGui::SetNextWindowSize(ImVec2(fminf(ds.x * 0.92f, 840 * s), fminf(ds.y * 0.92f, 450 * s)));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(28 * s, 24 * s));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 16 * s);
     ImGui::PushStyleColor(ImGuiCol_PopupBg, ImVec4(0.04f, 0.07f, 0.14f, 1));
@@ -1875,7 +1877,7 @@ static void precompile_badge(float s) {
     ImGui::SetWindowFontScale(0.82f);
     ImGui::TextColored(ImVec4(0.28f, 0.84f, 1, 1), "%s", ui_tr("Prepare all shaders"));
     ImGui::Dummy(ImVec2(0, 10 * s));
-    ImGui::TextColored(good ? ImVec4(0.49f, 0.9f, 0.65f, 1) : ImVec4(1, 0.79f, 0.39f, 1), "%s", ui_tr(reason));
+    ImGui::TextColored(good ? ImVec4(0.49f, 0.9f, 0.65f, 1) : ImVec4(1, 0.79f, 0.39f, 1), "%s", ui_tr(cleared ? cleared : reason));
     ImGui::Dummy(ImVec2(0, 8 * s));
     ImGui::BeginChild("##precompile_text", ImVec2(0, -68 * s), false);
     ImGui::PushTextWrapPos(0);
@@ -1888,15 +1890,26 @@ static void precompile_badge(float s) {
     ImGui::Dummy(ImVec2(0, 10 * s));
     ImGui::TextWrapped("%s", ui_tr("Nothing is uploaded. It starts the game, which does this, then comes back here. Redo it when MonZaMac, macOS, your GPU "
                        "or the game files change: the badge turns yellow then."));
+    bool can_clear = !g_game_booted;  // (a game started in this process has those files open)
+    if (can_clear) {
+        ImGui::Dummy(ImVec2(0, 10 * s));
+        ImGui::TextWrapped("%s", ui_tr("If the game stays on the loading screen, clear the shader cache. Saves are not touched; the first minutes can stutter."));
+    }
     ImGui::PopTextWrapPos();
     ImGui::EndChild();
     ImGui::Dummy(ImVec2(0, 10 * s));
     float bw = 250 * s, gap = 16 * s;
-    ImGui::SetCursorPosX((ImGui::GetWindowWidth() - 2 * bw - gap) * 0.5f);
+    int buttons = can_clear ? 3 : 2;
+    ImGui::SetCursorPosX((ImGui::GetWindowWidth() - buttons * bw - (buttons - 1) * gap) * 0.5f);
     if (ui_button(good ? ui_tr("Compile again") : ui_tr("Compile all shaders"), ImVec2(bw, 42 * s))) {
         g_settings.precompile_request = true; g_precompile_go = true; ImGui::CloseCurrentPopup();
     }
     ImGui::SameLine(0, gap);
+    if (can_clear) {
+        if (ui_button(ui_tr("Clear shader cache"), ImVec2(bw, 42 * s)))
+            cleared = shader_cache_clear("cache") ? "Shader cache cleared." : "Couldn't clear the shader cache.";
+        ImGui::SameLine(0, gap);
+    }
     if (ui_button(ui_tr("Cancel"), ImVec2(bw, 42 * s)) || ImGui::IsKeyPressed(ImGuiKey_Escape, false) ||
         ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)) ImGui::CloseCurrentPopup();
     ImGui::PopFont();

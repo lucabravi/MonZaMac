@@ -19,6 +19,7 @@
 #include "cache_probe.h"
 #include "shader_trace.h"
 #include "nvn.h"
+#include "archive_dirs.h"
 #include "renderer.h"
 #include "frame_generation_camera.h"
 #include "temporal_upscale.h"
@@ -1849,12 +1850,20 @@ static int g_archive_hits;   // pipelines found in the archive this run (render 
 static NSURL *g_archive_url; // absolute, fixed at open: the working directory may be gone at exit (the tests delete it)
 
 // A failed save leaves the archive empty ("Nothing to serialize"): build it again from the pipelines given
+static NSSet<NSString *> *g_archive_dirs;  // the folders Metal had when g_archive was made (archive_dirs.h; on g_archive_q)
 static BOOL pipeline_archive_add_desc(id pd, NSError **err) {  // on g_archive_q
     return [pd isKindOfClass:MTLComputePipelineDescriptor.class] ? [g_archive addComputePipelineFunctionsWithDescriptor:pd error:err]
                                                                  : [g_archive addRenderPipelineFunctionsWithDescriptor:pd error:err];
 }
 static void pipeline_archive_rebuild(NSArray<id> *with) {  // on g_archive_q
-    g_archive = [dev newBinaryArchiveWithDescriptor:[MTLBinaryArchiveDescriptor new] error:nil];
+    NSString *root = archive_dirs_root();
+    @autoreleasepool { g_archive = [dev newBinaryArchiveWithDescriptor:[MTLBinaryArchiveDescriptor new] error:nil]; }
+    // The replaced archive's folder is the one made since (Metal makes it at some point after the first add, and the new
+    // archive has none yet). More than one: not known which is ours, the next start deletes them.
+    NSMutableSet *made = [archive_dirs_list(root) mutableCopy];
+    [made minusSet:g_archive_dirs];
+    if (made.count == 1) archive_dirs_remove(root, made.anyObject);
+    g_archive_dirs = archive_dirs_list(root);
     for (id pd in with) pipeline_archive_add_desc(pd, nil);
 }
 
@@ -1928,6 +1937,7 @@ void renderer_save_pipeline_archive(void) {
 static id<MTLBinaryArchive> pipeline_archive(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
+        archive_dirs_purge(archive_dirs_root(), NULL);
         if (getenv("LARECOMP_NO_PIPELINE_ARCHIVE") && atoi(getenv("LARECOMP_NO_PIPELINE_ARCHIVE"))) return;
         mkdir("cache", 0755);
         if (access("cache/pipelines.saving", F_OK) == 0) {  // the last run died while saving (see above)
@@ -1947,6 +1957,7 @@ static id<MTLBinaryArchive> pipeline_archive(void) {
         }
         g_archive = [dev newBinaryArchiveWithDescriptor:ad error:&err];
         if (!g_archive) { g_archive_read = nil; LOG("[shader] no pipeline archive: %s\n", err.localizedDescription.UTF8String); return; }
+        g_archive_dirs = archive_dirs_list(archive_dirs_root());
         LOG("[shader] pipeline archive %s\n", g_archive_read ? "loaded" : "new");
         g_archive_saved = [NSMutableArray new];
         g_archive_new = [NSMutableArray new];
@@ -1978,7 +1989,7 @@ static void pipeline_archive_add(MTLRenderPipelineDescriptor *pd, Prog *pr) {
     dispatch_async(g_archive_q, ^{
         NSError *err;
         pd.binaryArchives = nil;  // (our own copy) built from its functions alone
-        if (![g_archive addRenderPipelineFunctionsWithDescriptor:pd error:&err]) {
+        if (!pipeline_archive_add_desc(pd, &err)) {
             static int n;
             if (n++ < 10) LOG("[shader] pipeline archive add failed: %s\n", err.localizedDescription.UTF8String);
             return;
@@ -2119,7 +2130,7 @@ static void cs_archive_add(MTLComputePipelineDescriptor *cd) {
     dispatch_async(g_archive_q, ^{
         NSError *err;
         cd.binaryArchives = nil;
-        if (![g_archive addComputePipelineFunctionsWithDescriptor:cd error:&err]) {
+        if (!pipeline_archive_add_desc(cd, &err)) {
             static int n;
             if (n++ < 10) LOG("[shader] pipeline archive add failed (compute): %s\n", err.localizedDescription.UTF8String);
             return;
