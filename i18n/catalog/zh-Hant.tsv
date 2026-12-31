@@ -86,6 +86,7 @@ Choose your online save	選擇你的線上存檔
 Choose...	選擇...
 Chosen the first time you press Play online.	第一次點擊「線上遊玩」時選擇。
 Chosen:\s	已選擇：
+Clear shader cache	清除著色器快取
 Close	關閉
 Closes MonZaMac.	關閉 MonZaMac。
 Cmd+Ctrl+F or Cmd+Enter	Cmd+Ctrl+F 或 Cmd+Enter
@@ -118,6 +119,7 @@ Could not restart the game for online play.	無法重新啟動遊戲以開始線
 Could not start	無法啟動
 Could not start the online setup.	無法啟動線上模式設定。
 Couldn't build the game data image	無法建構遊戲資料映像
+Couldn't clear the shader cache.	無法清除著色器快取。
 Couldn't delete it.	無法刪除存檔。
 Couldn't delete the game files	無法刪除遊戲檔案
 Couldn't export it to %s	無法匯出至 %s
@@ -226,6 +228,7 @@ I own an original copy of Pokémon Legends: Z-A	我擁有《Pokémon Legends: Z-
 Icons: imported	圖示：已匯入
 Icons: substitute	圖示：替代
 If nothing moves, check the permission in macOS: System Settings > Privacy & Security > Microphone.	若音量指示沒有變化，請確認 macOS 的權限：系統設定 > 隱私權與安全性 > 麥克風。
+If the game stays on the loading screen, clear the shader cache. Saves are not touched; the first minutes can stutter.	如果遊戲一直停在載入畫面，請清除著色器快取。存檔不受影響；最初幾分鐘可能會卡頓。
 If you continue, your game data will be shared with Lumiose Online while you play. MonZaMac does not control it or what it does with that data.	繼續後，遊玩期間的遊戲資料將與 Lumiose Online 分享。MonZaMac 不控制該服務及其資料處理方式。
 Import	匯入
 Import a save	匯入存檔
@@ -409,6 +412,7 @@ Setting up the game files	正在設定遊戲檔案
 Setting up the game files...	正在設定遊戲檔案...
 Settings	設定
 Setup didn't finish	設定未完成
+Shader cache cleared.	著色器快取已清除。
 Shader catalog	著色器目錄
 Shader preparation	著色器預先編譯
 Shaders	著色器

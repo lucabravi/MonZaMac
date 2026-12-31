@@ -86,6 +86,7 @@ Choose your online save	온라인 세이브를 선택하세요
 Choose...	선택...
 Chosen the first time you press Play online.	처음 온라인 플레이를 누를 때 선택합니다.
 Chosen:\s	선택됨:\s
+Clear shader cache	셰이더 캐시 지우기
 Close	닫기
 Closes MonZaMac.	MonZaMac을 종료합니다.
 Cmd+Ctrl+F or Cmd+Enter	Cmd+Ctrl+F 또는 Cmd+Enter
@@ -118,6 +119,7 @@ Could not restart the game for online play.	온라인 플레이를 위해 게임
 Could not start	시작 실패
 Could not start the online setup.	온라인 설정을 시작하지 못했습니다.
 Couldn't build the game data image	게임 데이터 이미지를 만들지 못했습니다
+Couldn't clear the shader cache.	셰이더 캐시를 지울 수 없습니다.
 Couldn't delete it.	저장 데이터를 삭제하지 못했습니다.
 Couldn't delete the game files	게임 파일을 삭제하지 못했습니다
 Couldn't export it to %s	%s(으)로 내보내지 못했습니다
@@ -226,6 +228,7 @@ I own an original copy of Pokémon Legends: Z-A	저는 Pokémon Legends: Z-A 정
 Icons: imported	아이콘: 가져옴
 Icons: substitute	아이콘: 대체
 If nothing moves, check the permission in macOS: System Settings > Privacy & Security > Microphone.	레벨 표시가 움직이지 않으면 macOS 시스템 설정 > 개인정보 보호 및 보안 > 마이크 권한을 확인하세요.
+If the game stays on the loading screen, clear the shader cache. Saves are not touched; the first minutes can stutter.	게임이 로딩 화면에서 멈춰 있으면 셰이더 캐시를 지우세요. 저장 데이터는 그대로이며 처음 몇 분은 끊길 수 있습니다.
 If you continue, your game data will be shared with Lumiose Online while you play. MonZaMac does not control it or what it does with that data.	계속하면 플레이 중 게임 데이터가 Lumiose Online과 공유됩니다. MonZaMac은 서비스 및 데이터 처리 방식을 통제하지 않습니다.
 Import	가져오기
 Import a save	저장 데이터 가져오기
@@ -409,6 +412,7 @@ Setting up the game files	게임 파일 설정
 Setting up the game files...	게임 파일 설정 중...
 Settings	설정
 Setup didn't finish	설정이 완료되지 않았습니다
+Shader cache cleared.	셰이더 캐시를 지웠습니다.
 Shader catalog	셰이더 카탈로그
 Shader preparation	셰이더 준비
 Shaders	셰이더
