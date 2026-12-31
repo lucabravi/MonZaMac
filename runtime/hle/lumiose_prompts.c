@@ -24,6 +24,7 @@ static uint64_t pad_prompt(int host, int family) {
     if (host < 0 || host >= PADB_HOST_COUNT) return 0;
     if (family == 2 && host < 4) return pack(SHAPE_CROSS + host, "");  // (SDL's order: south, east, west, north)
     if (host == 7 || host == 8) return pack(SHAPE_BUTTON, family == 2 ? host == 7 ? "L3" : "R3" : host == 7 ? "LS" : "RS");
+    if (family == 0 && (host == 4 || host == 6)) return pack(SHAPE_BUTTON, host == 6 ? "+" : "-");
     if (host >= 11 && host <= 14) return pack(SHAPE_BUTTON, ways[host - 11]);
     return pack(SHAPE_BUTTON, bind_pad_label(host, family));
 }

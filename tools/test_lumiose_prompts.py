@@ -25,7 +25,7 @@ int main(void) {
     style = "xbox"; host = 9; is(BIND_L, SHAPE_BUTTON, "LB"); is(BIND_PAD_COUNT, 0, ""); is(~0ull, 0, "");
     host = 12; is(BIND_DOWN, SHAPE_BUTTON, "Down"); host = 7; is(BIND_LSTICK, SHAPE_BUTTON, "LS"); host = -1; is(BIND_A, 0, "");
     style = "playstation"; host = 1; is(BIND_A, SHAPE_CIRCLE, ""); host = 8; is(BIND_RSTICK, SHAPE_BUTTON, "R3");
-    style = "nintendo"; host = 20; is(BIND_A, SHAPE_BUTTON, "Long la");
+    style = "nintendo"; host = 20; is(BIND_A, SHAPE_BUTTON, "Long la"); host = 6; is(BIND_PLUS, SHAPE_BUTTON, "+");
     style = "keyboard"; is(BIND_A, 0, "");
     g_bind_key[BIND_A] = 4; key_name = "Left Shift"; is(BIND_A, SHAPE_KEY, "LShift");
     key_name = "Left"; is(BIND_A, SHAPE_KEY, "Left"); key_name = "Keypad 5"; is(BIND_A, SHAPE_KEY, "Num 5");
