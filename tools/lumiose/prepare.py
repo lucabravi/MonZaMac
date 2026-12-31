@@ -7,6 +7,7 @@ No module, game bytes or generated output belongs in source control. This comman
 """
 from pathlib import Path
 import argparse
+import bisect
 import concurrent.futures
 import fcntl
 import hashlib
@@ -25,7 +26,7 @@ import threading
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from nso import Nso
-from versions import GAME_PREFIX, RECOMP_PLATFORM, full_build_id, jump_tables, module_info, version_name
+from versions import GAME_PREFIX, PC_PLATFORMS, full_build_id, jump_tables, module_info, version_name
 from commands import FROZEN, generator, tool
 
 BASES = {'main': 0x7000000000, 'sdk': 0x7008000000, 'lumiose': 0x7006200000}
@@ -144,6 +145,45 @@ def print_launch(directory, runtime, game):
                       'LUMIOSE_TEST_LIBRARY=' + str(directory / 'lumiose.dylib'),
                       'LARECOMP_GAME_LIB=' + str(directory / 'lasgame.dylib'),
                       str(runtime), str(game), '--play']))
+
+
+def branch_target(word, address):
+    """Where a direct branch or call goes, or None for any other instruction."""
+    if (word & 0x7c000000 != 0x14000000 and word & 0xff000010 != 0x54000000 and
+            word & 0x7e000000 not in (0x34000000, 0x36000000)):
+        return None
+    others = displaced_returns(word, address) - {address + 4}
+    return others.pop() if others else address + 4
+
+
+def captured_changes(name, original, image, text, base, entries, module):
+    """What the module changed in one of the game's binaries: [{entry, parent, target, hook}], in address order.
+
+    Two kinds are known. A hook is a plain branch into the module (target: where in it). The other is code rewritten inside
+    a function (mod 1.5.9 build 23): any instruction, target None unless it calls the module. The function is translated
+    again from the changed image either way, so rewritten code only has to stay inside its function: a branch may go to
+    that function, to the start of another one or into the module (`module`: its text's address range)."""
+    changes, known = [], set(entries)
+    for off in range(text[0], sum(text), 4):
+        before = struct.unpack_from('<I', original, off)[0]
+        word = struct.unpack_from('<I', image, off)[0]
+        if before == word:
+            continue
+        address = base + off
+        pos = bisect.bisect_right(entries, address) - 1
+        if pos < 0:
+            raise ValueError('Hook has no known original function')
+        parent = entries[pos]
+        end = entries[pos + 1] if pos + 1 < len(entries) else base + sum(text)
+        target = branch_target(word, address)
+        in_module = target is not None and module[0] <= target < module[1]
+        if in_module and word & 0x7c000000 != 0x14000000:
+            raise ValueError('Unsupported conditional hook in ' + name)
+        if target is not None and not in_module and not parent <= target < end and target not in known:
+            raise ValueError('Hook target is outside the module')
+        changes.append(dict(entry=address, parent=parent, target=target if in_module else None,
+                            hook=in_module and word >> 26 == 0x05))
+    return changes
 
 
 def main():
@@ -303,37 +343,29 @@ def main():
                             except subprocess.TimeoutExpired:
                                 os.killpg(process.pid, signal.SIGKILL); process.wait()
                 info = module_info((work / 'capture.log').read_text(errors='replace'))
-                if info and info[1] != RECOMP_PLATFORM:
+                if info and info[1] not in PC_PLATFORMS:
                     raise ValueError('This module is not the PC version of Lumiose Online')
                 images = {name: (capture / (name + '.image')).read_bytes() for name in ['main', 'sdk', 'subsdk9']}
                 stage_text(work / 'subsdk9', images['subsdk9'], stage / 'subsdk9')
                 seeds |= entries_from_capture(nso, images['subsdk9'])
                 patched = work / 'game'; patched.mkdir()
                 hooks, scans, index = {}, {}, {}
-                import bisect
                 mod_targets = list(branch_targets(images['subsdk9'], BASES['lumiose'], nso.text))
                 for name in ['main', 'sdk']:
                     base = BASES[name]; original = Nso(game / 'exefs' / name)
                     known = {int(x, 16) for x in re.findall(r'void f_([0-9a-f]+)\(Cpu \*c\);',
                               (generated / name / (name + '_table.c')).read_text())}
-                    ordered = sorted(known); changes = []; displaced = set()
+                    ordered = sorted(known); displaced = set()
                     image = images[name]
                     if len(image) < len(original.image):
                         raise ValueError('Truncated ' + name + ' snapshot')
-                    for off in range(original.text[0], sum(original.text), 4):
-                        before = struct.unpack_from('<I', original.image, off)[0]
-                        word = struct.unpack_from('<I', image, off)[0]
-                        if before == word: continue
-                        if word & 0xfc000000 != 0x14000000:
-                            raise ValueError('Unsupported non-branch hook in ' + name)
-                        target = next(branch_targets(image[off:off+4], base + off, (0, 4)))
-                        if not BASES['lumiose'] <= target < BASES['lumiose'] + sum(nso.text):
-                            raise ValueError('Hook target is outside the module')
-                        pos = bisect.bisect_right(ordered, base + off) - 1
-                        if pos < 0: raise ValueError('Hook has no known original function')
-                        changes.append(dict(entry=base + off, parent=ordered[pos], target=target))
-                        seeds.add(target - BASES['lumiose'])
-                        displaced |= displaced_returns(before, base + off)
+                    changes = captured_changes(name, original.image, image, original.text, base, ordered,
+                                               (BASES['lumiose'], BASES['lumiose'] + sum(nso.text)))
+                    for change in changes:
+                        if change['target'] is None: continue
+                        seeds.add(change['target'] - BASES['lumiose'])
+                        if change['hook']: displaced |= displaced_returns(
+                            struct.unpack_from('<I', original.image, change['entry'] - base)[0], change['entry'])
                     if not changes: raise ValueError('No captured hooks installed in ' + name)
                     returns = {v for v in [*mod_targets, *displaced] if base + original.text[0] <= v < base + sum(original.text) and v not in known}
                     hooks[name] = changes

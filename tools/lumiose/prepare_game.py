@@ -27,9 +27,9 @@ for name,base in [('main',0x7000000000),('sdk',0x7008000000)]:
  if name=='main':gen.PATCHES.update(gen.za_patches(n.build_id[:16]))
  collisions=set(gen.PATCHES)&{h['entry'] for h in hooks[name]};assert not collisions,('mod/builtin patch conflict',collisions)
  table=(GENERATED/name/(name+'_table.c')).read_text();known={int(x,16) for x in re.findall(r'void f_([0-9a-f]+)\(Cpu \*c\);',table)};ordered=sorted(known)
- for h in hooks[name]:assert h['target'] in known_mod,('missing mod hook',hex(h['target']))
+ for h in hooks[name]:assert h['target'] is None or h['target'] in known_mod,('missing mod hook',hex(h['target']))
  new={int(x,16) for x in scan[name]['new_entry_candidates']}-known
- parents={h['parent'] for h in hooks[name]};entry_hooks={h['entry'] for h in hooks[name] if h['entry']==h['parent']}
+ parents={h['parent'] for h in hooks[name]};entry_hooks={h['entry'] for h in hooks[name] if h['hook'] and h['entry']==h['parent']}
  functions={};refs_by_fn={};pending=parents|new
  while pending:
   a=min(pending);pending.remove(a)

@@ -25,6 +25,9 @@ when it starts. This is what the runtime provides:
 | `runtime/kernel.c` | Local session pairs and process handle transfer between the module and the game |
 | `runtime/hle/lumiose_net.c` | `nn::nifm` / `nn::socket` as non-blocking UDP, off unless asked for, with the destination pinned to one exact IPv4 endpoint |
 | `runtime/nvn/tegra.c`, `objects.c` | Partial 2D block-linear texture uploads, used by the mod's font and icon atlas |
+| `runtime/lumiose_league.c`, `services/fs.c` | Serves a version's Gym League files over the game's own, with the trainers at the level of the player's team |
+| `runtime/lumiose_launcher.c` | Tells the server MonZaMac's launcher revision (`lumiose/launcher.json` on the card). When the server asks for a higher one, the "Launcher update" notice comes back: check MonZaMac against that release, then raise the number |
+| `runtime/hle/lumiose_prompts.c`, `input.c` | What the module asks for its own windows: the key or button bound to a Switch button, and the scroll over the guild window |
 | `tools/lumiose/identity.c`, `runtime/gamelib.c` | Libraries made for a module carry its build id; a library that does not match is refused |
 
 The network is **off** unless `LUMIOSE_TEST_NETWORK=1` and `LUMIOSE_TEST_SERVER=<ipv4>:<port>` are set; only that
@@ -40,6 +43,7 @@ Nothing uses the network unless a command is run on purpose: `fetch.py` download
 | `prepare.py` | From the module and the 2.0.2 game: starts the game hidden and offline to capture what the module patches, generates and compiles the module and the patched `main`/`sdk` libraries (unchanged objects are reused), and writes `ready.json` with the hash of every output |
 | `activate.py` | Lists prepared versions, makes one the active one after verifying it (optionally after starting it hidden to see that it comes up), goes back to the previous one, sets or clears the relay endpoint (the default is the team's `lumioseonline.site:27777`), prints the command that starts it |
 | `setup_online.py` | Verifies cached module bytes against the published digest or downloads a matching module, then prepares, checks and activates it as one job (`PROGRESS` lines) for the start screen |
+| `league.py` | Makes the 76 Gym League files of a version that uses them, inside that version's folder, from the player's own game and the difference package the mod's team makes (`league.v1.delta`, checked by SHA-256, looked for in the downloads folder; nothing downloads it yet). Without the package online play works and the Gym League does not |
 | `versions.py` | Reads the module's switch tables from its own code (their targets are entry points for the generator). There is no list of known builds |
 
 In the online app the start screen's game code build is kept (`.gamebuild` in the game folder: generated C, objects,
@@ -65,7 +69,7 @@ up when the version is read and the runtime is given only the resulting IPv4 add
 so and nothing is started. The online app runs these tools through its bundled helper (`lasgen online <tool>`); a build without them says "not available here". A version prepared before an app update that changed the game code is prepared again on the next press, since the runtime refuses its library.
 `LARECOMP_ONLINE_STATE_TEST=ready|needs|setup|error|noserver (server not found)|off` shows each state without running anything.
 
-RomFS mod layers are also disabled during online play. This protects the launcher's mod loading paths. It does not
+RomFS mod layers are also disabled during online play, except the Gym League files made by `league.py`, the same for every player. This protects the launcher's mod loading paths. It does not
 verify saves or game files, or detect tampering by a modified client.
 
 What the check covers: the module file (`subsdk9`) the start screen prepares and starts from must be byte for byte the one
