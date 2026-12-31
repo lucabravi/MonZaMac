@@ -1,4 +1,6 @@
 // Real offscreen Metal regressions; no game files or window are needed.
+#include <fcntl.h>
+#include <sys/file.h>
 #include <stddef.h>
 static double gpu_interval_sum_ms(const double *intervals, size_t count, double window_start, double window_end);
 static double gpu_interval_union_ms(const double *intervals, size_t count, double window_start, double window_end);
@@ -2553,6 +2555,52 @@ static void precompile_stamp_rules(void) {
     CHECK(precompile_state("/nonexistent", why, sizeof why) == PRECOMPILE_CURRENT, "a stamp just written is current");
 }
 
+// Metal never deletes the folder of an archive: ours do not pile up, and only folders that are ours to delete go
+static void archive_leftovers(void) {
+    NSString *root = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *(^make)(NSString *, bool) = ^(NSString *name, bool old) {
+        NSString *path = [root stringByAppendingPathComponent:name];
+        [fm createDirectoryAtPath:[path stringByAppendingPathComponent:@"descriptor"] withIntermediateDirectories:YES attributes:nil error:nil];
+        if (old) [fm setAttributes:@{NSFileCreationDate: [NSDate dateWithTimeIntervalSinceNow:-3600]} ofItemAtPath:path error:nil];
+        return path;
+    };
+    NSString *old = make(@"gpuarchiver-000001", true), *live = make(@"gpuarchiver-000002", false), *other = make(@"something-else", true);
+    CHECK(archive_dirs_list(root).count == 2, "only archive folders are listed");
+    int fd = open([root stringByAppendingPathComponent:@"monzamac.lock"].fileSystemRepresentation, O_CREAT | O_RDWR, 0600);
+    CHECK(fd >= 0 && flock(fd, LOCK_SH | LOCK_NB) == 0, "another MonZaMac holds the lock");
+    CHECK(archive_dirs_purge(root, NULL) == 0 && [fm fileExistsAtPath:old], "nothing is deleted while another one runs");
+    close(fd);
+    // (the first call kept its shared lock, as a real process does: a second root stands for the next start)
+    NSString *first = root; root = [root stringByAppendingString:@"-next"];
+    [fm moveItemAtPath:first toPath:root error:nil]; [fm removeItemAtPath:[root stringByAppendingPathComponent:@"monzamac.lock"] error:nil];
+    old = [root stringByAppendingPathComponent:old.lastPathComponent]; live = [root stringByAppendingPathComponent:live.lastPathComponent];
+    other = [root stringByAppendingPathComponent:other.lastPathComponent];
+    dispatch_group_t done = dispatch_group_create();
+    CHECK(archive_dirs_purge(root, done) == 1, "one folder of an earlier run");
+    dispatch_group_wait(done, DISPATCH_TIME_FOREVER);
+    CHECK(![fm fileExistsAtPath:old], "the earlier run's folder is deleted");
+    CHECK([fm fileExistsAtPath:live] && [fm fileExistsAtPath:other], "this run's folder and other folders stay");
+    archive_dirs_remove(root, @"something-else"); archive_dirs_remove(root, @"gpuarchiver-/../something-else");
+    CHECK([fm fileExistsAtPath:other], "a name that isn't an archive folder is refused");
+    archive_dirs_remove(root, @"gpuarchiver-000002");
+    CHECK(![fm fileExistsAtPath:live], "one folder is deleted by name");
+
+    NSString *dir = [root stringByAppendingPathComponent:@"cache"];
+    for (NSString *sub in @[@"shaders", @"shader-recipes", @"shader-precompile"])
+        [fm createDirectoryAtPath:[dir stringByAppendingPathComponent:sub] withIntermediateDirectories:YES attributes:nil error:nil];
+    NSArray *gone = @[@"pipelines.bin", @"pipelines.crashed", @"shader-recipes/recipes.jsonl", @"shaders/v_0.metal"];
+    NSArray *kept = @[@"releases.json", @"shader-precompile/stamp.txt", @"shaders/notes.txt"];
+    for (NSString *f in [gone arrayByAddingObjectsFromArray:kept]) [@"x" writeToFile:[dir stringByAppendingPathComponent:f] atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    CHECK(shader_cache_clear(dir.fileSystemRepresentation), "the shader cache is cleared");
+    unsigned left = 0, lost = 0;
+    for (NSString *f in gone) left += [fm fileExistsAtPath:[dir stringByAppendingPathComponent:f]];
+    for (NSString *f in kept) lost += ![fm fileExistsAtPath:[dir stringByAppendingPathComponent:f]];
+    CHECK(left == 0 && lost == 0, "shader files go, everything else stays");
+    CHECK(shader_cache_clear([root stringByAppendingPathComponent:@"none"].fileSystemRepresentation), "no cache: nothing to do");
+    [fm removeItemAtPath:root error:nil];
+}
+
 static void compute_images(bool reduction, bool array, bool view) {
     const struct { uint32_t format, value, view_format; } cases[] = {
         {0x0a, 0x3f400000}, {0x0b, 17}, {0x0c, 0xffffffe9}, {0x0b, 0xfffffff7, 0x0c}, {0x0a, 0x3f400000},
@@ -2737,6 +2785,7 @@ static const struct { const char *name, *group; TestFn run; bool needs_sampler26
     {"compute-content-cache", "compute-cache", compute_content_cache},
     {"compute-preparation", "preparation", compute_preparation},
     {"precompile-stamp", "preparation", precompile_stamp_rules},
+    {"archive-leftovers", "preparation", archive_leftovers},
     {"blind-libraries", "preparation", blind_libraries},
     {"compute-image-store", "images", compute_image_store},
     {"compute-image-feedback", "images", compute_image_feedback},

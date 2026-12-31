@@ -86,6 +86,7 @@ Choose your online save	Выберите онлайн-сохранение
 Choose...	Выбрать...
 Chosen the first time you press Play online.	Выбирается при первом нажатии «Играть онлайн».
 Chosen:\s	Выбрано:\s
+Clear shader cache	Очистить кэш шейдеров
 Close	Закрыть
 Closes MonZaMac.	Закрывает MonZaMac.
 Cmd+Ctrl+F or Cmd+Enter	Cmd+Ctrl+F или Cmd+Enter
@@ -118,6 +119,7 @@ Could not restart the game for online play.	Не удалось перезапу
 Could not start	Не удалось запустить
 Could not start the online setup.	Не удалось запустить настройку онлайн-режима.
 Couldn't build the game data image	Не удалось создать образ данных игры
+Couldn't clear the shader cache.	Не удалось очистить кэш шейдеров.
 Couldn't delete it.	Не удалось удалить сохранение.
 Couldn't delete the game files	Не удалось удалить файлы игры
 Couldn't export it to %s	Не удалось экспортировать в %s
@@ -226,6 +228,7 @@ I own an original copy of Pokémon Legends: Z-A	У меня есть ориги�
 Icons: imported	Значки: импортированы
 Icons: substitute	Значки: запасные
 If nothing moves, check the permission in macOS: System Settings > Privacy & Security > Microphone.	Если индикатор не движется, проверьте разрешение в macOS: Системные настройки > Конфиденциальность и безопасность > Микрофон.
+If the game stays on the loading screen, clear the shader cache. Saves are not touched; the first minutes can stutter.	Если игра зависла на экране загрузки, очистите кэш шейдеров. Сохранения не затрагиваются; первые минуты возможны подтормаживания.
 If you continue, your game data will be shared with Lumiose Online while you play. MonZaMac does not control it or what it does with that data.	При продолжении игровые данные будут передаваться Lumiose Online во время игры. MonZaMac не контролирует сервис и обработку этих данных.
 Import	Импорт
 Import a save	Импорт сохранения
@@ -409,6 +412,7 @@ Setting up the game files	Настройка файлов игры
 Setting up the game files...	Настройка файлов игры...
 Settings	Настройки
 Setup didn't finish	Настройка не завершена
+Shader cache cleared.	Кэш шейдеров очищен.
 Shader catalog	Каталог шейдеров
 Shader preparation	Подготовка шейдеров
 Shaders	Шейдеры

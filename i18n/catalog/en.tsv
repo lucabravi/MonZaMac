@@ -86,6 +86,7 @@ Choose your online save	Choose your online save
 Choose...	Choose...
 Chosen the first time you press Play online.	Chosen the first time you press Play online.
 Chosen:\s	Chosen:\s
+Clear shader cache	Clear shader cache
 Close	Close
 Closes MonZaMac.	Closes MonZaMac.
 Cmd+Ctrl+F or Cmd+Enter	Cmd+Ctrl+F or Cmd+Enter
@@ -118,6 +119,7 @@ Could not restart the game for online play.	Could not restart the game for onlin
 Could not start	Could not start
 Could not start the online setup.	Could not start the online setup.
 Couldn't build the game data image	Couldn't build the game data image
+Couldn't clear the shader cache.	Couldn't clear the shader cache.
 Couldn't delete it.	Couldn't delete it.
 Couldn't delete the game files	Couldn't delete the game files
 Couldn't export it to %s	Couldn't export it to %s
@@ -226,6 +228,7 @@ I own an original copy of Pokémon Legends: Z-A	I own an original copy of Pokém
 Icons: imported	Icons: imported
 Icons: substitute	Icons: substitute
 If nothing moves, check the permission in macOS: System Settings > Privacy & Security > Microphone.	If nothing moves, check the permission in macOS: System Settings > Privacy & Security > Microphone.
+If the game stays on the loading screen, clear the shader cache. Saves are not touched; the first minutes can stutter.	If the game stays on the loading screen, clear the shader cache. Saves are not touched; the first minutes can stutter.
 If you continue, your game data will be shared with Lumiose Online while you play. MonZaMac does not control it or what it does with that data.	If you continue, your game data will be shared with Lumiose Online while you play. MonZaMac does not control it or what it does with that data.
 Import	Import
 Import a save	Import a save
@@ -409,6 +412,7 @@ Setting up the game files	Setting up the game files
 Setting up the game files...	Setting up the game files...
 Settings	Settings
 Setup didn't finish	Setup didn't finish
+Shader cache cleared.	Shader cache cleared.
 Shader catalog	Shader catalog
 Shader preparation	Shader preparation
 Shaders	Shaders
