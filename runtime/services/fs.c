@@ -14,6 +14,7 @@
 #include "../saves.h"
 #include "../save_info.h"
 #include "../lumiose_league.h"
+#include "../lumiose_launcher.h"
 
 #ifndef O_BINARY
 #define O_BINARY 0
@@ -1077,7 +1078,10 @@ static Service *open_host_fs(const char *sub) {
     for (char *q = cmd + 1; *q; q++)
         if (*q == '/') { *q = 0; mkdir(cmd, 0755); *q = '/'; }
     mkdir(cmd, 0755);
-    if (!strcmp(sub, "sdcard") && getenv("LUMIOSE_TEST_MODULE")) lumiose_default_text_size(fs->root);
+    if (!strcmp(sub, "sdcard") && getenv("LUMIOSE_TEST_MODULE")) {
+        lumiose_default_text_size(fs->root);
+        lumiose_launcher_write(fs->root);
+    }
     LOG("[fs] mounted host directory %s\n", fs->root);
     return service_new("IFileSystem", filesystem, fs);
 }

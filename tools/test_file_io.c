@@ -70,6 +70,7 @@ void shader_trace_read(const char *p, uint64_t off, uint64_t dst, size_t n) { (v
 const char *pl_prompt_set(void) { return "default"; }
 const SaveInfo *save_info(const char *slot) { (void)slot; return NULL; }
 void save_info_invalidate(const char *slot) { (void)slot; }
+void lumiose_launcher_write(const char *sdcard) { (void)sdcard; }
 bool lumiose_league_layers(const char *module, int level, char team[1100], char files[1100], const char **note) {
     (void)module; (void)level; (void)team; (void)files; *note = NULL;
     return false;

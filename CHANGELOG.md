@@ -7,6 +7,7 @@ the in-game menu; the start screen also offers a newer release from GitHub when 
 
 ### Lumiose Online
 - **Ready for the mod's next version, with the Gym League** (mod 1.5.9 build 23): MonZaMac can prepare it, builds the files its gym needs from your own game, and sets the gym's trainers to the level of your team. The mod's authors have not published this version for MonZaMac yet: until they do, Play online keeps using the current one.
+- With that version, the "Launcher update" notice no longer shows at each login: MonZaMac tells the server the launcher revision that belongs with the mod.
 - With that version, the mod can find the game's camera, which it needs to place the names above the players.
 - With that version, the mod's own windows show the keys or controller buttons you have set, and the guild window scrolls with the mouse wheel or two fingers.
 
