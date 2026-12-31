@@ -1023,6 +1023,10 @@ static void svc_impl(Cpu *c, uint32_t imm, uint64_t pc) {
         break;
     case 0x06:  // QueryMemory(out_info, _, addr)
         query_memory(x[2], x[0]);
+        // The Lumiose module searches the heap for the game's camera, but Z-A's data is all in physical memory (type 7).
+        // Only the module is told it is heap: the game and its SDK get the real type.
+        if (g_nmodules > 2 && pc - g_modules[2].base < g_modules[2].size && *(uint32_t *)(uintptr_t)(x[0] + 0x10) == 7)
+            *(uint32_t *)(uintptr_t)(x[0] + 0x10) = 5;
         x[0] = R_OK;
         x[1] = 0;
         break;
