@@ -5,6 +5,10 @@ the in-game menu; the start screen also offers a newer release from GitHub when 
 
 ## Unreleased
 
+## 0.4.9
+
+MonZaMac no longer fills the disk while you play, and the start screen can clear the shader cache. No game code rebuild and no shader preparation are needed.
+
 ### Fixes
 - **MonZaMac no longer fills the disk while you play** (issue 326: over 100 GB on one Mac). macOS keeps a full copy of the compiled graphics programs in a hidden system folder each time MonZaMac saves them, and never deletes it. MonZaMac now deletes the last copy at every save, and at the next game start all those left by earlier versions.
 
