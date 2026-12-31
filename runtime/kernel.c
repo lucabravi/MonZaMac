@@ -7,7 +7,6 @@
 #include "hle.h"
 #include "kernel.h"
 #include "devlog.h"
-#include "lumiose_launcher.h"
 
 // ------------------------------------------------------------------ results
 #undef R_OK
@@ -938,7 +937,6 @@ static void debug_string(uint64_t p, uint64_t len) {
             g_lumiose_kbd_field = f;
         }
     }
-    if (g_nmodules > 2) lumiose_launcher_note((const char *)(uintptr_t)p, len);
     if (len && ((const char *)(uintptr_t)p)[len - 1] != '\n') fputc('\n', stderr);
 }
 

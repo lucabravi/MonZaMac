@@ -26,7 +26,7 @@ when it starts. This is what the runtime provides:
 | `runtime/hle/lumiose_net.c` | `nn::nifm` / `nn::socket` as non-blocking UDP, off unless asked for, with the destination pinned to one exact IPv4 endpoint |
 | `runtime/nvn/tegra.c`, `objects.c` | Partial 2D block-linear texture uploads, used by the mod's font and icon atlas |
 | `runtime/lumiose_league.c`, `services/fs.c` | Serves a version's Gym League files over the game's own, with the trainers at the level of the player's team |
-| `runtime/lumiose_launcher.c` | Tells the server the launcher revision that belongs with the running module (`lumiose/launcher.json` on the card). When the server asks for a higher one, the "Launcher update" notice comes back: check MonZaMac against that release, then add a line to its table |
+| `runtime/lumiose_launcher.c` | Tells the server MonZaMac's launcher revision (`lumiose/launcher.json` on the card). When the server asks for a higher one, the "Launcher update" notice comes back: check MonZaMac against that release, then raise the number |
 | `runtime/hle/lumiose_prompts.c`, `input.c` | What the module asks for its own windows: the key or button bound to a Switch button, and the scroll over the guild window |
 | `tools/lumiose/identity.c`, `runtime/gamelib.c` | Libraries made for a module carry its build id; a library that does not match is refused |
 

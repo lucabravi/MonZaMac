@@ -9,9 +9,11 @@ the in-game menu; the start screen also offers a newer release from GitHub when 
 
 MonZaMac is ready for the next version of Lumiose Online's mod (1.5.9 build 23): install this update before the mod's authors publish it, because 0.4.9 and earlier cannot prepare it, and Play online would stop working. Until then Play online keeps using the current mod. No game code rebuild and no shader preparation are needed.
 
+### Fixes
+- **Lumiose Online: no more "Launcher update" notice at each login**, with the current mod too. MonZaMac now tells the server its launcher revision.
+
 ### Lumiose Online, with the mod's next version
 - **Gym League**: MonZaMac builds the files the mod's gym needs from your own game and sets its trainers to the level of your team. It also needs a package from the mod's authors that cannot be downloaded separately yet, and its battles have not been tested on the Mac.
-- The "Launcher update" notice no longer shows at each login: MonZaMac tells the server the launcher revision that belongs with the mod.
 - The mod can find the game's camera, which it needs to place the names above the players.
 - The mod's own windows show the keys or controller buttons you have set, and the guild window scrolls with the mouse wheel or two fingers.
 
