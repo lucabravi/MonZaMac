@@ -70,6 +70,10 @@ void shader_trace_read(const char *p, uint64_t off, uint64_t dst, size_t n) { (v
 const char *pl_prompt_set(void) { return "default"; }
 const SaveInfo *save_info(const char *slot) { (void)slot; return NULL; }
 void save_info_invalidate(const char *slot) { (void)slot; }
+bool lumiose_league_layers(const char *module, int level, char team[1100], char files[1100], const char **note) {
+    (void)module; (void)level; (void)team; (void)files; *note = NULL;
+    return false;
+}
 PlatProc plat_spawn(const char *const argv[], const char *log, bool append) { (void)argv; (void)log; (void)append; return 0; }
 int plat_proc_wait(PlatProc p, bool block) { (void)p; (void)block; return -1; }
 void rt_fatal_msg(const char *fmt, ...) { (void)fmt; }

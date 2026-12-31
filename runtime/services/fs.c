@@ -12,6 +12,8 @@
 #include "../platform.h"
 #include "../ipc.h"
 #include "../saves.h"
+#include "../save_info.h"
+#include "../lumiose_league.h"
 
 #ifndef O_BINARY
 #define O_BINARY 0
@@ -116,7 +118,23 @@ static void layer_init(void) {
     if (nlayers >= 0) return;
     nlayers = 0;
     // Online play shares the game with other players and a server: RomFS mods stay out of it.
-    if (getenv("LUMIOSE_TEST_MODULE")) { LOG("[fs] online: RomFS mods are not loaded\n"); return; }
+    // The files its own Gym League needs are the exception: every player has the same ones.
+    const char *module = getenv("LUMIOSE_TEST_MODULE");
+    if (module) {
+        LOG("[fs] online: RomFS mods are not loaded\n");
+        const SaveInfo *si = save_info(saves_current_path());
+        int top = 0;
+        for (int i = 0; si && i < si->party_n; i++)
+            if (!si->party[i].egg && si->party[i].level > top) top = si->party[i].level;
+        const char *note;
+        if (lumiose_league_layers(module, top, layer_root[0], layer_root[1], &note)) {
+            nlayers = 2;
+            LOG("[fs] Gym League: on, for a team at level %d\n", top);
+        } else if (note) {
+            LOG("[fs] Gym League: %s\n", note);
+        }
+        return;
+    }
     DIR *d = opendir("mods");
     if (!d) return;
     char names[15][256];

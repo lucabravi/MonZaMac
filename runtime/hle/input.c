@@ -244,7 +244,7 @@ void input_present_view(double vx, double vy, double vw, double vh, double dw, c
     memcpy(view_crop, crop, sizeof view_crop);
     pthread_mutex_unlock(&view_lock);
 }
-static bool touch_point(SDL_WindowID id, float wx, float wy) {  // window points -> touch coordinates; false: off the picture
+static bool picture_point(SDL_WindowID id, float wx, float wy, int *x, int *y) {  // window points -> touch coordinates; false: off the picture
     SDL_Window *w = SDL_GetWindowFromID(id);
     int ww = 0, wh = 0;
     if (!w || !SDL_GetWindowSize(w, &ww, &wh) || ww <= 0 || wh <= 0) return false;
@@ -257,10 +257,47 @@ static bool touch_point(SDL_WindowID id, float wx, float wy) {  // window points
     double u = (wx * scale - v[0]) / v[2], t = (wy * scale - v[1]) / v[3];  // 0..1 over the shown part
     if (u < 0 || u >= 1 || t < 0 || t >= 1) return false;
     u = k[0] + u * k[2], t = k[1] + t * k[3];  // over the whole picture
-    atomic_store(&touch_x, (int)(u * TOUCH_W));
-    atomic_store(&touch_y, (int)(t * TOUCH_H));
+    *x = (int)(u * TOUCH_W);
+    *y = (int)(t * TOUCH_H);
     return true;
 }
+static bool touch_point(SDL_WindowID id, float wx, float wy) {  // the finger goes there
+    int x, y;
+    if (!picture_point(id, wx, wy, &x, &y)) return false;
+    atomic_store(&touch_x, x);
+    atomic_store(&touch_y, y);
+    return true;
+}
+
+// The module's guild window (from 1.5.9 build 23) scrolls its lists with the mouse wheel or two fingers. While the window
+// is open it asks every frame what was scrolled since the last time: signed steps in the top 16 bits, then the cursor in
+// touch coordinates, y and x in 16 bits each (32 and 16 bits below). The scroll doesn't turn the camera meanwhile.
+#define GUILD_OPEN_MS 350  // (it stopped asking: closed)
+static _Atomic uint64_t guild_until, guild_scroll;
+static bool guild_scrolled(const SDL_MouseWheelEvent *w) {  // true: the scroll was the window's
+    static float part;  // (a trackpad sends fractions of a step)
+    int x, y;
+    if (SDL_GetTicks() >= atomic_load(&guild_until) || menu_input_captured()) { part = 0; return false; }
+    if (!isfinite(w->y) || !picture_point(w->windowID, w->mouse_x, w->mouse_y, &x, &y)) return true;
+    part += fmaxf(-20, fminf(20, w->y));
+    int steps = (int)part;
+    part -= steps;
+    if (!steps) return true;
+    uint64_t old = atomic_load(&guild_scroll), next;
+    do {
+        int sum = (int16_t)(old >> 48) + steps;
+        sum = sum > 20 ? 20 : sum < -20 ? -20 : sum;
+        next = (uint64_t)(uint16_t)sum << 48 | (uint64_t)y << 16 | (uint64_t)x;
+    } while (!atomic_compare_exchange_weak(&guild_scroll, &old, next));
+    return true;
+}
+HLE_FUNC("vmp_recomp_guild_wheel", lumiose_guild_wheel) {
+    bool open = c->x[0] != 0;
+    atomic_store(&guild_until, open ? SDL_GetTicks() + GUILD_OPEN_MS : 0);
+    uint64_t scroll = atomic_exchange(&guild_scroll, 0);
+    c->x[0] = open ? scroll : 0;
+}
+RT_ON_RESET(guild_reset) { atomic_store(&guild_until, 0); atomic_store(&guild_scroll, 0); }
 static bool left_is_camera(void) {
     return g_settings.mouse_camera == MOUSE_CAM_HOLD &&
            (g_settings.mouse_camera_button == MOUSE_BTN_LEFT || g_settings.mouse_camera_button == MOUSE_BTN_ANY);
@@ -379,6 +416,7 @@ void input_handle_event(const SDL_Event *e) {
         recompute_pad();
         break;
     case SDL_EVENT_MOUSE_WHEEL:  // Mouse camera "Trackpad": two fingers on the trackpad turn the camera (the mouse wheel too)
+        if (guild_scrolled(&e->wheel)) break;
         if (g_settings.trackpad_camera) {
             // (wheel units to pixels: a two-finger drag is a few units a frame; the speed setting scales it as the mouse's)
             double sx = g_settings.invert_mouse_x ? -1 : 1, sy = g_settings.invert_mouse_y ? 1 : -1;

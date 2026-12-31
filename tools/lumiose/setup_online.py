@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 from prepare import REVISION, report  # noqa: E402
+import league  # noqa: E402
 from fetch import DEFAULT_URL, LIMIT, fetch, latest_sha256  # noqa: E402
 from commands import tool  # noqa: E402
 
@@ -86,7 +87,11 @@ def ready(status, game, expected):
             checked_module(directory / 'subsdk9', expected) is not None)
 
 
-def report_ready(status):
+def report_ready(status, game, downloads):
+    try:
+        league.prepare(status['dir'], game, downloads)
+    except ValueError as exc:  # (online play does not need them: only the Gym League stays closed)
+        print('Gym League files not made:', exc, flush=True)
     # The launcher consumes this exact result; it must not select a version from state.json again.
     report(1.0, 'Ready', 'ready', **{k: status[k] for k in ('dir', 'version', 'endpoint')})
 
@@ -149,7 +154,7 @@ def main():
         return 1
     active = status_info(args.root)
     if ready(active, args.game, expected):
-        report_ready(active)
+        report_ready(active, args.game, downloads)
         return 0
 
     data = checked_module(downloads / ('subsdk9-' + expected[:16]), expected)
@@ -184,7 +189,7 @@ def main():
     # (activate.py prints no PROGRESS lines: success is its exit code, read from the status afterwards)
     state = status_info(args.root)
     if ok and state.get('dir') == directory and ready(state, args.game, expected):
-        report_ready(state)
+        report_ready(state, args.game, downloads)
         return 0
     report(0.0, 'The online version did not start', 'error', message=message or 'The prepared version did not come up; it was not activated.')
     return 1

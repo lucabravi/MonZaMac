@@ -64,6 +64,26 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(prep.displaced_returns(0x17ffffff, 0x1000), {0x1004, 0xffc})
         self.assertEqual(prep.displaced_returns(0xd503201f, 0x1000), {0x1004})
 
+    def changes(self, words):
+        original = struct.pack('<8I', *[0xd503201f] * 8)
+        changed = bytearray(original)
+        for i, word in words.items(): struct.pack_into('<I', changed, 4 * i, word)
+        return prep.captured_changes('main', original, bytes(changed), (0, 32), 0x1000, [0x1000, 0x1010], (0x2000, 0x3000))
+
+    def test_a_hook_is_a_branch_into_the_module(self):
+        self.assertEqual(self.changes({0: 0x14000400}), [dict(entry=0x1000, parent=0x1000, target=0x2000, hook=True)])
+
+    def test_rewritten_code_inside_a_function_is_translated_with_it(self):
+        # fcmp ; b.le +8 ; bl into the module ; b back inside the same function
+        got = self.changes({4: 0x1e202008, 5: 0x5400004d, 6: 0x940003fa, 7: 0x17fffffd})
+        self.assertEqual([(c['parent'], c['target'], c['hook']) for c in got],
+                         [(0x1010, None, False), (0x1010, None, False), (0x1010, 0x2000, False), (0x1010, None, False)])
+
+    def test_rewritten_code_may_not_leave_its_function(self):
+        self.changes({5: 0x17fffffb})  # b 0x1000: the start of another function
+        for word in (0x17fffffc, 0x14000100, 0x5400800d):  # into the middle of another one, nowhere, a conditional hook
+            with self.assertRaises(ValueError): self.changes({5: word})
+
     def test_capture_staging_preserves_original_ro_and_data(self):
         from test_nso import fixture
         from nso import Nso

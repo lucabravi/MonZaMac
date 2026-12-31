@@ -4,7 +4,7 @@ import re
 import struct
 
 GAME_PREFIX = 'b1f12fd919eae86a'
-RECOMP_PLATFORM = 2  # (the mod's own number for its PC build; the Switch build of the same mod is another)
+PC_PLATFORMS = (2, 3)  # (the mod's own numbers for its PC builds, 3 since 1.5.9 build 23; the Switch build is another)
 
 
 def full_build_id(build_id):

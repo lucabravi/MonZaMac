@@ -73,6 +73,13 @@ class UpdateTests(unittest.TestCase):
         self.download.assert_not_called()
         self.assert_ready(folder, '1.0.0')
 
+    def test_a_gym_league_that_cannot_be_made_does_not_stop_online_play(self):
+        folder = self.prepare_folder('1.0.0', OFFICIAL, active=True)
+        with patch.object(so.league, 'prepare', side_effect=ValueError('no')) as made:
+            self.assertEqual(self.run_main(), 0)
+        made.assert_called_once_with(str(folder), self.game, self.mods)
+        self.assert_ready(folder, '1.0.0')
+
     def test_unavailable_checksum_does_not_fall_back_to_local_files(self):
         def unavailable():
             raise OSError('offline')

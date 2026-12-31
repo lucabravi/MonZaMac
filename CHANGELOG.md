@@ -5,6 +5,10 @@ the in-game menu; the start screen also offers a newer release from GitHub when 
 
 ## Unreleased
 
+### Lumiose Online
+- **Ready for the mod's next version, with the Gym League** (mod 1.5.9 build 23): MonZaMac can prepare it, builds the files its gym needs from your own game, and sets the gym's trainers to the level of your team. The mod's authors have not published this version for MonZaMac yet: until they do, Play online keeps using the current one.
+- With that version, the mod's own windows show the keys or controller buttons you have set, and the guild window scrolls with the mouse wheel or two fingers.
+
 ## 0.4.9
 
 MonZaMac no longer fills the disk while you play, and the start screen can clear the shader cache. No game code rebuild and no shader preparation are needed.
